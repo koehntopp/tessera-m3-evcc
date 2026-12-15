@@ -3,15 +3,15 @@
 # Every field is explained in docs/MANIFEST.md of the tessera-plugins repository.
 #
 # M3 evcc: a button for one evcc loadpoint. A tap steps its charging mode through grid, solar and price, the icon
-# says which one is on (a transmission tower, a sun, a euro sign), and the line under it shows the car's state of
-# charge and the charging power.
+# says which one is on (a transmission tower, a sun, a euro sign), and the lines beside it say whether the car is
+# plugged in, its state of charge and the charging power.
 #
 # evcc from 0.300 on has three modes, off, smart and now; "smart" charges from surplus solar and, while a smart cost
 # limit is set, from the grid whenever the price is at or below it. So solar and price are both "smart", told apart by
 # a switch that sets and clears the loadpoint's limit (a template switch in Home Assistant). Older evcc has "pv"
 # instead of "smart"; the tile uses whichever the mode select offers.
 id: m3_evcc
-version: 0.1.0
+version: 0.2.0
 api: "0.31"
 icon: ev-station
 maintainer: koehntopp
@@ -36,11 +36,12 @@ tiles:
     # A handful of labels and blocks; the tile and its readings live in PSRAM.
     memory: 700
     example: tile_example
-    # The evcc integration puts the mode, the car's state of charge and the charging power on one device per
-    # loadpoint: choosing it fills those three.
+    # The evcc integration puts the mode, the plug, the car's state of charge and the charging power on one device
+    # per loadpoint: choosing it fills those four.
     from_device: true
     options:
       - { id: mode, kind: entity, domains: [select, input_select], attributes: [options], matches: [mode], label: opt_mode, hint: opt_mode_hint }
       - { id: price, kind: entity, domains: [switch, input_boolean], label: opt_price, hint: opt_price_hint }
+      - { id: plug, kind: entity, domains: [binary_sensor], device_class: [plug], matches: [connected], label: opt_plug }
       - { id: soc, kind: entity, domains: [sensor], attributes: [unit_of_measurement], device_class: [battery], matches: [vehicle_soc, soc], label: opt_soc }
       - { id: power, kind: entity, domains: [sensor], attributes: [unit_of_measurement], device_class: [power], matches: [charge_power], label: opt_power }

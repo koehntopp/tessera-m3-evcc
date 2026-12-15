@@ -1,10 +1,10 @@
 {
-  "_meta": { "name": "English" },
+  "_meta": {
+    "name": "English"
+  },
   "screen": {
-    "grid": "Grid",
-    "solar": "Solar",
-    "price": "Price",
-    "off": "Off",
+    "plugged_in": "Plugged in",
+    "unplugged": "Unplugged",
     "unavailable": "Unavailable",
     "choose": "Choose mode",
     "decimal": "."
@@ -13,11 +13,12 @@
     "name": "M3 evcc",
     "summary": "A button for an evcc loadpoint: tap to switch between grid, solar and price charging.",
     "tile_name": "Charging mode",
-    "tile_example": "Solar · 62 % · 7.4 kW",
+    "tile_example": "Plugged in · 62 % · 7.4 kW",
     "opt_mode": "Mode",
     "opt_mode_hint": "The loadpoint's mode select of the evcc integration, such as select.evcc_garage_mode.",
     "opt_price": "Price charging",
     "opt_price_hint": "A switch that sets the loadpoint's smart cost limit when on and clears it when off. Without it, a tap switches between grid and solar.",
+    "opt_plug": "Plugged in",
     "opt_soc": "State of charge",
     "opt_power": "Charging power"
   }

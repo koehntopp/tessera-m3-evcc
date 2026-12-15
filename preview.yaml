@@ -3,15 +3,15 @@
 tiles:
   - tile: loadpoint
     name: Garage
-    options: { mode: select.evcc_garage_mode, price: switch.garage_price, soc: sensor.evcc_garage_vehicle_soc, power: sensor.evcc_garage_charge_power }
+    options: { mode: select.evcc_garage_mode, price: switch.garage_price, plug: binary_sensor.evcc_garage_connected, soc: sensor.evcc_garage_vehicle_soc, power: sensor.evcc_garage_charge_power }
     sizes: [1x1, 2x1, 1x2, 2x2, 3x2]
   - tile: loadpoint
     name: Carport
-    options: { mode: select.evcc_carport_mode, price: switch.carport_price, soc: sensor.evcc_carport_vehicle_soc, power: sensor.evcc_carport_charge_power }
+    options: { mode: select.evcc_carport_mode, price: switch.carport_price, plug: binary_sensor.evcc_carport_connected, soc: sensor.evcc_carport_vehicle_soc, power: sensor.evcc_carport_charge_power }
     sizes: [1x1, 2x1, 2x2]
   - tile: loadpoint
     name: Grid
-    options: { mode: select.evcc_drive_mode, price: switch.carport_price, soc: sensor.evcc_drive_vehicle_soc, power: sensor.evcc_drive_charge_power }
+    options: { mode: select.evcc_drive_mode, price: switch.carport_price, plug: binary_sensor.evcc_garage_connected, soc: sensor.evcc_drive_vehicle_soc, power: sensor.evcc_drive_charge_power }
     sizes: [1x1, 2x1]
   - tile: loadpoint
     name: Without a price switch
@@ -19,7 +19,7 @@ tiles:
     sizes: [1x1, 2x1]
   - tile: loadpoint
     name: Mode alone
-    options: { mode: select.evcc_off_mode }
+    options: { mode: select.evcc_off_mode, plug: binary_sensor.evcc_off_connected }
     sizes: [1x1]
   - tile: loadpoint
     name: Not set up
@@ -40,4 +40,7 @@ states:
   select.evcc_drive_mode: { state: now, attributes: { friendly_name: evcc Drive Mode, options: [off, now, minpv, pv] } }
   sensor.evcc_drive_vehicle_soc: { state: "81", attributes: { friendly_name: evcc Drive Vehicle SoC, unit_of_measurement: "%" } }
   sensor.evcc_drive_charge_power: { state: "11.0", attributes: { friendly_name: evcc Drive Charge power, unit_of_measurement: kW } }
+  binary_sensor.evcc_garage_connected: { state: "on", attributes: { friendly_name: evcc Garage Connected, device_class: plug } }
+  binary_sensor.evcc_carport_connected: { state: "on", attributes: { friendly_name: evcc Carport Connected, device_class: plug } }
+  binary_sensor.evcc_off_connected: { state: "off", attributes: { friendly_name: evcc Off Connected, device_class: plug } }
   select.evcc_off_mode: { state: "off", attributes: { friendly_name: evcc Off Mode, options: [off, smart, now] } }

@@ -1,10 +1,10 @@
 {
-  "_meta": { "name": "Deutsch" },
+  "_meta": {
+    "name": "Deutsch"
+  },
   "screen": {
-    "grid": "Netz",
-    "solar": "Sonne",
-    "price": "Preis",
-    "off": "Aus",
+    "plugged_in": "Angesteckt",
+    "unplugged": "Nicht angesteckt",
     "unavailable": "Nicht verfügbar",
     "choose": "Modus wählen",
     "decimal": ","
@@ -13,11 +13,12 @@
     "name": "M3 evcc",
     "summary": "Ein Knopf für einen evcc-Ladepunkt: Tippen wechselt zwischen Netz-, Sonnen- und Preisladen.",
     "tile_name": "Lademodus",
-    "tile_example": "Sonne · 62 % · 7,4 kW",
+    "tile_example": "Angesteckt · 62 % · 7,4 kW",
     "opt_mode": "Modus",
     "opt_mode_hint": "Die Modus-Auswahl des Ladepunkts aus der evcc-Integration, etwa select.evcc_garage_mode.",
     "opt_price": "Preisladen",
     "opt_price_hint": "Ein Schalter, der das Smart-Cost-Limit des Ladepunkts eingeschaltet setzt und ausgeschaltet löscht. Ohne ihn wechselt ein Tippen zwischen Netz und Sonne.",
+    "opt_plug": "Stecker",
     "opt_soc": "Ladestand",
     "opt_power": "Ladeleistung"
   }

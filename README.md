@@ -8,15 +8,15 @@ Tap it to change how the car charges; the icon says which way it charges now:
 - **Price** (a euro sign): evcc's mode `smart` with the loadpoint's smart cost limit set, so solar plus the grid
   whenever the price is at or below the limit.
 
-A tap steps grid → solar → price → grid. Under the mode the tile shows the car's state of charge and the charging
-power, green while the car charges; on a tile with room, a bar along the bottom shows the state of charge.
+A tap steps grid → solar → price → grid. Beside the icon the tile says whether the car is plugged in, and shows its
+state of charge and the charging power, green while the car charges; on a tile with room, a bar along the bottom shows the state of charge.
 
 ## Set up
 
 1. Add the plugin to a screen in Tessera. The screen builds once.
 2. In Layout, place the **Charging mode** tile from the library's Plugins group.
 3. In the inspector, choose **Fill from a device** and pick the loadpoint's device of the evcc integration: that fills
-   **Mode**, **State of charge** and **Charging power**. Or choose each of them yourself.
+   **Mode**, **Plugged in**, **State of charge** and **Charging power**. Or choose each of them yourself.
 4. For the price mode, choose **Price charging**: a switch that sets the loadpoint's smart cost limit when on and
    clears it when off. Without one, a tap switches between grid and solar only. A template switch does it, for
    example with evcc's MQTT API:
@@ -32,7 +32,7 @@ power, green while the car charges; on a tile with room, a bar along the bottom 
        data: { topic: evcc/loadpoints/1/smartCostLimit/set, payload: none }
    ```
 
-5. Give the tile a name (such as the car's) if you want it above the mode.
+5. Give the tile a name (such as the car's) if you want it on the top line.
 
 ## Good to know
 

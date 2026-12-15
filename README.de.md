@@ -8,15 +8,15 @@ M3-Kacheln. Ein Tippen ändert, wie das Auto lädt; das Symbol zeigt, wie es ger
 - **Preis** (ein Euro-Zeichen): evccs Modus `smart` mit gesetztem Smart-Cost-Limit des Ladepunkts, also Sonne und
   zusätzlich Netz, sobald der Preis das Limit erreicht oder unterschreitet.
 
-Ein Tippen wechselt Netz → Sonne → Preis → Netz. Unter dem Modus stehen der Ladestand des Autos und die Ladeleistung,
-grün, solange das Auto lädt; auf einer Kachel mit Platz zeigt ein Balken am unteren Rand den Ladestand.
+Ein Tippen wechselt Netz → Sonne → Preis → Netz. Neben dem Symbol steht, ob das Auto angesteckt ist, dazu sein
+Ladestand und die Ladeleistung, grün, solange das Auto lädt; auf einer Kachel mit Platz zeigt ein Balken am unteren Rand den Ladestand.
 
 ## Einrichten
 
 1. Das Plugin in Tessera einem Bildschirm hinzufügen. Der Bildschirm wird einmal neu gebaut.
 2. Unter Layout die Kachel **Lademodus** aus der Gruppe Plugins der Bibliothek platzieren.
 3. Im Inspektor **Aus einem Gerät füllen** wählen und das Ladepunkt-Gerät der evcc-Integration nehmen: Das füllt
-   **Modus**, **Ladestand** und **Ladeleistung**. Oder jedes davon selbst wählen.
+   **Modus**, **Stecker**, **Ladestand** und **Ladeleistung**. Oder jedes davon selbst wählen.
 4. Für den Preismodus **Preisladen** wählen: einen Schalter, der das Smart-Cost-Limit des Ladepunkts eingeschaltet
    setzt und ausgeschaltet löscht. Ohne ihn wechselt ein Tippen nur zwischen Netz und Sonne. Ein Template-Schalter
    genügt, etwa über evccs MQTT-API:
@@ -32,7 +32,7 @@ grün, solange das Auto lädt; auf einer Kachel mit Platz zeigt ein Balken am un
        data: { topic: evcc/loadpoints/1/smartCostLimit/set, payload: none }
    ```
 
-5. Der Kachel einen Namen geben (etwa den des Autos), wenn er über dem Modus stehen soll.
+5. Der Kachel einen Namen geben (etwa den des Autos), wenn er in der obersten Zeile stehen soll.
 
 ## Gut zu wissen
 

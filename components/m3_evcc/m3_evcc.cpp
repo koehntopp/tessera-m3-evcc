@@ -16,6 +16,7 @@ namespace ui = tessera::ui;
 // ---------------------------------------------------------------------------------------------------------------------
 
 enum class Mode : uint8_t { NONE, UNAVAILABLE, OFF, GRID, SOLAR, PRICE };
+enum class Plug : uint8_t { UNKNOWN, IN, OUT };
 
 static constexpr uint32_t ICON_TOWER = 0xF0D3E;   // transmission-tower: charging from the grid
 static constexpr uint32_t ICON_SUN = 0xF0599;     // weather-sunny: surplus solar only
@@ -68,7 +69,7 @@ static std::string tenths(const tessera::Plugin *plugin, float v) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The tile: a round well with the mode's icon, the mode in words, and the state of charge and the power under it.
+// The tile: a round well with the mode's icon, whether the car is plugged in, and its state of charge and the power.
 // A tap steps the mode: grid, solar, price, grid again.
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -83,6 +84,7 @@ class LoadpointTile : public tessera::Tile {
     snprintf(price_entity_, sizeof(price_entity_), "%s", c.options["price"] | "");
     has_soc_ = *(c.options["soc"] | "") != 0;
     has_power_ = *(c.options["power"] | "") != 0;
+    has_plug_ = *(c.options["plug"] | "") != 0;
     snprintf(name_, sizeof(name_), "%s", c.name ? c.name : "");
 
     // The parts, made once: on_state and on_tick only paint.
@@ -93,7 +95,7 @@ class LoadpointTile : public tessera::Tile {
     euro_ = ui::label(disc_, Font::TITLE, theme::INK);
     lv_obj_set_style_text_align(euro_, LV_TEXT_ALIGN_CENTER, 0);
     name_l_ = ui::label(c.parent, Font::BODY, theme::MUTED);
-    mode_l_ = ui::label(c.parent, Font::TITLE, theme::INK);
+    mode_l_ = ui::label(c.parent, Font::BODY, theme::INK);   // the plug's status, or what the tile lacks
     stats_l_ = ui::label(c.parent, Font::BODY, theme::MUTED);
     track_ = ui::block(c.parent, theme::TRACK);
     bar_ = ui::block(c.parent, theme::ACCENT);
@@ -120,6 +122,9 @@ class LoadpointTile : public tessera::Tile {
     else if (strcmp(mode, "now") == 0) mode_ = Mode::GRID;
     else if (strcmp(mode, "off") == 0) mode_ = Mode::OFF;
     else mode_ = price_usable_ && price_on_ ? Mode::PRICE : Mode::SOLAR;   // smart, pv, minpv
+
+    const char *plug = e["plug"]["state"] | "";
+    plug_ = !has_plug_ || unusable(plug) ? Plug::UNKNOWN : strcmp(plug, "on") == 0 ? Plug::IN : Plug::OUT;
 
     soc_ = number_of(e["soc"]["state"] | "");
     power_ = number_of(e["power"]["state"] | "");
@@ -165,18 +170,20 @@ class LoadpointTile : public tessera::Tile {
     const int gap = ui::px(8), bar_h = ui::px(6);
     const int least = lh(Font::ICON_SMALL) + ui::px(10);
     const bool stats = has_soc_ || has_power_;
+    // The middle line: the plug's status, or the word that the tile lacks its mode.
+    const bool middle = has_plug_ || !mode_entity_[0];
     const bool with_name = name_[0] != 0;
     const int room_h = height_ - (has_soc_ ? bar_h + gap : 0);   // what the hero has above the bar
 
     // Three sizes of the hero, the largest that fits first: a large tile reads from across the room.
     struct Size { Font name, mode, stats; int well, text_w; };
     const Size sizes[3] = {
-        {Font::BODY_LARGE, Font::HEADLINE, Font::BODY_LARGE, ui::px(96), ui::px(150)},
-        {Font::BODY, Font::HEADLINE, Font::BODY_LARGE, ui::px(68), ui::px(110)},
-        {Font::BODY, Font::TITLE, Font::BODY, ui::px(ui::large() ? 52 : 38), ui::px(72)},
+        {Font::BODY_LARGE, Font::BODY_LARGE, Font::BODY_LARGE, ui::px(96), ui::px(150)},
+        {Font::BODY, Font::BODY_LARGE, Font::BODY_LARGE, ui::px(68), ui::px(110)},
+        {Font::BODY, Font::BODY, Font::BODY, ui::px(ui::large() ? 52 : 38), ui::px(72)},
     };
     auto text_h = [&](const Size &z, bool name) {
-      return lh(z.mode) + (stats ? lh(z.stats) : 0) + (name ? lh(z.name) : 0);
+      return (middle ? lh(z.mode) : 0) + (stats ? lh(z.stats) : 0) + (name ? lh(z.name) : 0);
     };
     int pick = 2;
     for (int i = 0; i < 2; ++i)
@@ -189,7 +196,7 @@ class LoadpointTile : public tessera::Tile {
     const int lb = lh(f_name_), lt = lh(f_mode_), ls = lh(f_stats_);
     const int big = z.well;
 
-    // How many lines of words, from the most to the fewest: the name, the mode, the numbers.
+    // How many lines of words, from the most to the fewest: the name, the plug, the numbers.
     bool name_on = with_name;
     int rows_text = text_h(z, name_on);
 
@@ -245,10 +252,11 @@ class LoadpointTile : public tessera::Tile {
     lv_obj_set_pos(name_l_, tx, ty);
     lv_obj_set_size(name_l_, tw, lb);
     if (name_on) ty += lb;
+    show(mode_l_, middle);
     ui::set_font(mode_l_, f_mode_);
     lv_obj_set_pos(mode_l_, tx, ty);
     lv_obj_set_size(mode_l_, tw, lt);
-    ty += lt;
+    if (middle) ty += lt;
     show(stats_l_, stats);
     ui::set_font(stats_l_, f_stats_);
     lv_obj_set_pos(stats_l_, tx, ty);
@@ -267,16 +275,15 @@ class LoadpointTile : public tessera::Tile {
 
   // Every text and colour again, from the model. ui::set_text writes only what changed.
   void paint() {
-    const char *word = "";
+    // The icon says the mode; nothing else on the tile repeats it.
     theme::Role role = theme::MUTED;
     uint32_t glyph = ICON_STATION;
     switch (mode_) {
-      case Mode::NONE: word = "choose"; break;
-      case Mode::UNAVAILABLE: word = "unavailable"; break;
-      case Mode::OFF: word = "off", glyph = ICON_OFF; break;
-      case Mode::GRID: word = "grid", glyph = ICON_TOWER, role = theme::MARK_BLUE; break;
-      case Mode::SOLAR: word = "solar", glyph = ICON_SUN, role = theme::MARK_AMBER; break;
-      case Mode::PRICE: word = "price", glyph = ICON_CASH, role = theme::MARK_GREEN; break;
+      case Mode::NONE: case Mode::UNAVAILABLE: break;
+      case Mode::OFF: glyph = ICON_OFF; break;
+      case Mode::GRID: glyph = ICON_TOWER, role = theme::MARK_BLUE; break;
+      case Mode::SOLAR: glyph = ICON_SUN, role = theme::MARK_AMBER; break;
+      case Mode::PRICE: glyph = ICON_CASH, role = theme::MARK_GREEN; break;
     }
     const bool euro = mode_ == Mode::PRICE && euro_font_;
     show(icon_, !euro);
@@ -293,11 +300,16 @@ class LoadpointTile : public tessera::Tile {
     ink(euro_, deep);
 
     ui::set_text(name_l_, name_);
-    ui::set_text(mode_l_, plugin_->text(word));
-    const bool live = mode_ != Mode::NONE && mode_ != Mode::UNAVAILABLE;
-    ui::set_color(mode_l_, live ? theme::INK : theme::MUTED);
-    // The mode in its size's font, one step down when the word is too wide for it (a long "Unavailable").
-    ui::set_font(mode_l_, ui::text_width(plugin_->text(word), f_mode_) <= text_w_ ? f_mode_ : Font::TITLE);
+
+    // The middle line: whether the car is plugged in, or what keeps the tile from working.
+    const char *status = "";
+    bool strong = false;
+    if (mode_ == Mode::NONE) status = "choose";
+    else if (mode_ == Mode::UNAVAILABLE) status = "unavailable";
+    else if (plug_ == Plug::IN) status = "plugged_in", strong = true;
+    else if (plug_ == Plug::OUT) status = "unplugged";
+    ui::set_text(mode_l_, *status ? plugin_->text(status) : std::string("\xE2\x80\x93"));
+    ui::set_color(mode_l_, strong ? theme::INK : theme::MUTED);
 
     // The numbers: "62 % · 7.4 kW", green while the car charges.
     std::string line;
@@ -325,7 +337,8 @@ class LoadpointTile : public tessera::Tile {
   char mode_entity_[72] = "", price_entity_[72] = "", name_[48] = "", smart_word_[8] = "smart";
   Mode mode_ = Mode::NONE;
   float soc_ = NAN, power_ = NAN;
-  bool has_soc_ = false, has_power_ = false, price_usable_ = false, price_on_ = false;
+  Plug plug_ = Plug::UNKNOWN;
+  bool has_plug_ = false, has_soc_ = false, has_power_ = false, price_usable_ = false, price_on_ = false;
   bool beside_ = true, bar_on_ = false, euro_font_ = false;
   int width_ = 0, height_ = 0, hero_h_ = 0, disc_d_ = 0, bar_y_ = 0, text_w_ = 0;
   Font f_name_ = Font::BODY, f_mode_ = Font::TITLE, f_stats_ = Font::BODY;
