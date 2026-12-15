@@ -1,0 +1,46 @@
+# The manifest: who made the plugin, what it may do, and what the Tessera app shows. It holds no code and no words:
+# every name, label and hint below is a key into translations/<language>.json, part "app".
+# Every field is explained in docs/MANIFEST.md of the tessera-plugins repository.
+#
+# M3 evcc: a button for one evcc loadpoint. A tap steps its charging mode through grid, solar and price, the icon
+# says which one is on (a transmission tower, a sun, a euro sign), and the line under it shows the car's state of
+# charge and the charging power.
+#
+# evcc from 0.300 on has three modes, off, smart and now; "smart" charges from surplus solar and, while a smart cost
+# limit is set, from the grid whenever the price is at or below it. So solar and price are both "smart", told apart by
+# a switch that sets and clears the loadpoint's limit (a template switch in Home Assistant). Older evcc has "pv"
+# instead of "smart"; the tile uses whichever the mode select offers.
+id: m3_evcc
+version: 0.1.0
+api: "0.31"
+icon: ev-station
+maintainer: koehntopp
+license: MIT
+stage: beta
+topics: [energy, home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 8
+
+permissions:
+  # The tap: the mode through wish(OPTION), the price switch through wish(ON_OFF).
+  home_assistant_actions: [select.select_option, input_select.select_option, switch.turn_on, switch.turn_off,
+                           input_boolean.turn_on, input_boolean.turn_off]
+
+tiles:
+  - id: loadpoint
+    name: tile_name
+    icon: ev-station
+    sizes: { min: 1x1, max: 3x2 }
+    # A handful of labels and blocks; the tile and its readings live in PSRAM.
+    memory: 700
+    example: tile_example
+    # The evcc integration puts the mode, the car's state of charge and the charging power on one device per
+    # loadpoint: choosing it fills those three.
+    from_device: true
+    options:
+      - { id: mode, kind: entity, domains: [select, input_select], attributes: [options], matches: [mode], label: opt_mode, hint: opt_mode_hint }
+      - { id: price, kind: entity, domains: [switch, input_boolean], label: opt_price, hint: opt_price_hint }
+      - { id: soc, kind: entity, domains: [sensor], attributes: [unit_of_measurement], device_class: [battery], matches: [vehicle_soc, soc], label: opt_soc }
+      - { id: power, kind: entity, domains: [sensor], attributes: [unit_of_measurement], device_class: [power], matches: [charge_power], label: opt_power }

@@ -1,0 +1,43 @@
+# What tools/preview.py shows (docs/PREVIEW.md): one loadpoint in each of the three modes, a car that charges and
+# one that waits, a tile without a price switch, a tile with the mode alone, and a tile nobody has set up yet.
+tiles:
+  - tile: loadpoint
+    name: Garage
+    options: { mode: select.evcc_garage_mode, price: switch.garage_price, soc: sensor.evcc_garage_vehicle_soc, power: sensor.evcc_garage_charge_power }
+    sizes: [1x1, 2x1, 1x2, 2x2, 3x2]
+  - tile: loadpoint
+    name: Carport
+    options: { mode: select.evcc_carport_mode, price: switch.carport_price, soc: sensor.evcc_carport_vehicle_soc, power: sensor.evcc_carport_charge_power }
+    sizes: [1x1, 2x1, 2x2]
+  - tile: loadpoint
+    name: Grid
+    options: { mode: select.evcc_drive_mode, price: switch.carport_price, soc: sensor.evcc_drive_vehicle_soc, power: sensor.evcc_drive_charge_power }
+    sizes: [1x1, 2x1]
+  - tile: loadpoint
+    name: Without a price switch
+    options: { mode: select.evcc_carport_mode, soc: sensor.evcc_carport_vehicle_soc }
+    sizes: [1x1, 2x1]
+  - tile: loadpoint
+    name: Mode alone
+    options: { mode: select.evcc_off_mode }
+    sizes: [1x1]
+  - tile: loadpoint
+    name: Not set up
+    sizes: [1x1]
+
+states:
+  # Solar, charging from the sun.
+  select.evcc_garage_mode: { state: smart, attributes: { friendly_name: evcc Garage Mode, options: [off, smart, now] } }
+  switch.garage_price: { state: "off", attributes: { friendly_name: Garage price charging } }
+  sensor.evcc_garage_vehicle_soc: { state: "62", attributes: { friendly_name: evcc Garage Vehicle SoC, unit_of_measurement: "%" } }
+  sensor.evcc_garage_charge_power: { state: "7400", attributes: { friendly_name: evcc Garage Charge power, unit_of_measurement: W } }
+  # Price, waiting for a cheap hour.
+  select.evcc_carport_mode: { state: smart, attributes: { friendly_name: evcc Carport Mode, options: [off, smart, now] } }
+  switch.carport_price: { state: "on", attributes: { friendly_name: Carport price charging } }
+  sensor.evcc_carport_vehicle_soc: { state: "38", attributes: { friendly_name: evcc Carport Vehicle SoC, unit_of_measurement: "%" } }
+  sensor.evcc_carport_charge_power: { state: "0", attributes: { friendly_name: evcc Carport Charge power, unit_of_measurement: W } }
+  # Grid, an older evcc with pv and minpv, power in kW.
+  select.evcc_drive_mode: { state: now, attributes: { friendly_name: evcc Drive Mode, options: [off, now, minpv, pv] } }
+  sensor.evcc_drive_vehicle_soc: { state: "81", attributes: { friendly_name: evcc Drive Vehicle SoC, unit_of_measurement: "%" } }
+  sensor.evcc_drive_charge_power: { state: "11.0", attributes: { friendly_name: evcc Drive Charge power, unit_of_measurement: kW } }
+  select.evcc_off_mode: { state: "off", attributes: { friendly_name: evcc Off Mode, options: [off, smart, now] } }
